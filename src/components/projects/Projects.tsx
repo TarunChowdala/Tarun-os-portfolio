@@ -1,8 +1,6 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { ExternalLink, GitBranch, ArrowUpRight, Boxes } from 'lucide-react'
+import { ArrowUpRight, ExternalLink, GitBranch } from 'lucide-react'
 import { PROJECT_ARCHITECTURES, PROJECTS } from '@/data/site'
-import { SectionHeading } from '@/components/ui/section-heading'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -12,108 +10,65 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import type { Project } from '@/types'
-import { fadeUp, stagger, useReveal } from '@/hooks/useReveal'
-import { SectionReveal } from '@/components/ui/section-reveal'
 import { ArchGraphView } from '@/components/architecture/ArchGraphView'
 import { cn } from '@/lib/utils'
+import type { Project } from '@/types'
 
-function ProjectThumb({ project }: { project: Project }) {
-  return (
-    <div
-      className="relative h-14 w-20 shrink-0 overflow-hidden rounded-md border border-white/[0.08] sm:h-16 sm:w-28"
-      style={{ background: project.coverGradient }}
-    >
-      {project.coverImage ? (
-        <img
-          src={project.coverImage}
-          alt=""
-          className="h-full w-full object-cover object-[center_20%]"
-        />
-      ) : (
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(91,159,212,0.35),transparent_60%)]" />
-      )}
-    </div>
-  )
+type ProjectFilter = 'all' | 'ai' | 'web'
+
+const FILTER_TABS: { id: ProjectFilter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'ai', label: 'AI & Agents' },
+  { id: 'web', label: 'Web & Commerce' },
+]
+
+const PROJECT_META: Record<string, { category: string; group: Exclude<ProjectFilter, 'all'> }> = {
+  contactswing: { category: 'AI SaaS · Voice, SMS & WhatsApp', group: 'ai' },
+  scout: { category: 'AI Agent · LangGraph', group: 'ai' },
+  smartchat: { category: 'GenAI · Document RAG', group: 'ai' },
+  madivra: { category: 'E-Commerce · Clothing', group: 'web' },
+  nexskale: { category: 'Agency · Web & AI', group: 'web' },
+  pvnmart: { category: 'E-Commerce · Grocery & Artisanal', group: 'web' },
 }
 
-function ProjectRow({
-  project,
-  onOpen,
-  onArchitecture,
-}: {
-  project: Project
-  onOpen: (p: Project) => void
-  onArchitecture: (p: Project) => void
-}) {
-  const hasArch = PROJECT_ARCHITECTURES.some((a) => a.id === project.id)
+const SHOWCASE_PROJECTS = PROJECTS.filter((p) => p.id in PROJECT_META)
+
+function MinimalCardVisual({ project }: { project: Project }) {
+  if (project.coverImage) {
+    return (
+      <img
+        src={project.coverImage}
+        alt={project.title}
+        loading="lazy"
+        decoding="async"
+        className="h-full w-full object-cover object-center transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+      />
+    )
+  }
 
   return (
-    <motion.li
-      variants={fadeUp}
-      className="group border-b border-white/[0.08] transition-colors hover:bg-white/[0.02]"
+    <div
+      className="relative flex h-full w-full items-center justify-center overflow-hidden p-8 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+      style={{ background: project.coverGradient }}
     >
-      <div className="flex flex-col gap-3 px-0 py-4 sm:flex-row sm:items-center sm:gap-5 sm:py-3.5">
-        <button
-          type="button"
-          onClick={() => onOpen(project)}
-          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left sm:gap-4"
-        >
-          <ProjectThumb project={project} />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <h3 className="font-[family-name:var(--font-display)] text-base font-semibold tracking-tight text-[var(--color-fg)] sm:text-lg">
-                {project.title}
-              </h3>
-              {project.featured ? (
-                <span className="font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.14em] text-[var(--color-accent)]">
-                  Featured
-                </span>
-              ) : null}
+      <div className="relative w-full max-w-[300px] rounded-[6px] border border-white/15 bg-white/[0.06] p-5 backdrop-blur-md">
+        <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-white/60">
+          <span>Production Platform</span>
+          <span>Live</span>
+        </div>
+        <div className="mt-4 space-y-2">
+          {project.techStack.slice(0, 4).map((tech) => (
+            <div
+              key={tech}
+              className="flex items-center justify-between border-b border-white/10 pb-1.5 text-xs text-white/85 last:border-b-0 last:pb-0"
+            >
+              <span>{tech}</span>
+              <span className="h-1.5 w-1.5 rounded-full bg-white/50" />
             </div>
-            <p className="mt-0.5 line-clamp-1 text-sm text-[var(--color-muted)]">
-              {project.tagline}
-            </p>
-            <ul className="mt-2 hidden flex-wrap gap-x-2.5 gap-y-0.5 sm:flex">
-              {project.techStack.slice(0, 5).map((t) => (
-                <li
-                  key={t}
-                  className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.1em] text-[var(--color-subtle)]"
-                >
-                  {t}
-                </li>
-              ))}
-            </ul>
-          </div>
-          <ArrowUpRight className="hidden h-4 w-4 shrink-0 text-[var(--color-subtle)] transition group-hover:text-[var(--color-accent)] sm:block" />
-        </button>
-
-        <div className="flex shrink-0 items-center gap-2 pl-[calc(5rem+0.75rem)] sm:pl-0">
-          {hasArch ? (
-            <button
-              type="button"
-              onClick={() => onArchitecture(project)}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-white/[0.08] px-2.5 py-1.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.12em] text-[var(--color-muted)] transition-colors hover:border-[var(--color-accent)]/35 hover:text-[var(--color-accent)]"
-            >
-              <Boxes className="h-3 w-3" />
-              Arch
-            </button>
-          ) : null}
-          {project.demoUrl ? (
-            <a
-              href={project.demoUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] px-2.5 py-1.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.12em] text-[var(--color-muted)] transition-colors hover:border-[var(--color-accent)]/35 hover:text-[var(--color-accent)]"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <ExternalLink className="h-3 w-3" />
-              Live
-            </a>
-          ) : null}
+          ))}
         </div>
       </div>
-    </motion.li>
+    </div>
   )
 }
 
@@ -133,27 +88,24 @@ function ProjectDetail({
         <DialogDescription>{project.tagline}</DialogDescription>
       </DialogHeader>
 
-      <div
-        className="overflow-hidden rounded-[var(--radius-lg)] border border-white/[0.06] p-2 sm:p-3"
-        style={{ background: project.coverGradient }}
-      >
+      <div className="overflow-hidden rounded-[6px] border border-black/10 bg-[#f7f7f7] p-2 sm:p-3">
         {arch ? (
           <ArchGraphView arch={arch} compact showTip />
         ) : project.coverImage ? (
           <img
             src={project.coverImage}
-            alt=""
-            className="h-28 w-full rounded-md object-cover object-[center_15%] sm:h-32"
+            alt={project.title}
+            className="h-44 w-full rounded-[4px] object-cover object-center"
           />
         ) : (
-          <div className="relative flex h-24 items-end overflow-hidden rounded-md px-4 pb-4 sm:h-28">
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(91,159,212,0.25),transparent_55%)]" />
-            <div className="relative">
-              <p className="font-[family-name:var(--font-display)] text-lg font-semibold text-white/90">
-                {project.title}
-              </p>
-              <p className="mt-1 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-white/50">
-                Company project · UI withheld
+          <div
+            className="flex h-28 items-end rounded-[4px] px-5 pb-4 text-white"
+            style={{ background: project.coverGradient }}
+          >
+            <div>
+              <p className="text-lg font-medium tracking-tight">{project.title}</p>
+              <p className="mt-0.5 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-white/70">
+                Production platform · Private repository
               </p>
             </div>
           </div>
@@ -166,29 +118,22 @@ function ProjectDetail({
           <TabsTrigger value="architecture">Architecture</TabsTrigger>
           <TabsTrigger value="stack">Tech Stack</TabsTrigger>
           <TabsTrigger value="challenges">Challenges</TabsTrigger>
-          <TabsTrigger value="links">Demo / GitHub</TabsTrigger>
+          <TabsTrigger value="links">Links</TabsTrigger>
         </TabsList>
         <TabsContent value="overview">
-          <p className="text-sm leading-relaxed text-[var(--color-fg-secondary)]">
-            {project.overview}
-          </p>
+          <p className="text-sm leading-relaxed text-[#444444]">{project.overview}</p>
         </TabsContent>
         <TabsContent value="architecture">
-          <p className="text-sm leading-relaxed text-[var(--color-fg-secondary)]">
+          <p className="text-sm leading-relaxed text-[#444444]">
             {arch?.summary ?? project.architecture}
           </p>
-          {!arch ? (
-            <p className="mt-2 text-xs text-[var(--color-subtle)]">
-              Node map available for public projects (SmartChat, Scoutn, Madvira).
-            </p>
-          ) : null}
         </TabsContent>
         <TabsContent value="stack">
           <ul className="flex flex-wrap gap-2">
             {project.techStack.map((t) => (
               <li
                 key={t}
-                className="rounded-full border border-[var(--color-border-strong)] bg-white/[0.03] px-3 py-1 text-xs"
+                className="rounded-[6px] border border-black/10 bg-[#f3f3f3] px-3 py-1 text-xs font-medium text-[#111111]"
               >
                 {t}
               </li>
@@ -198,8 +143,8 @@ function ProjectDetail({
         <TabsContent value="challenges">
           <ul className="space-y-2">
             {project.challenges.map((c) => (
-              <li key={c} className="flex gap-2 text-sm text-[var(--color-fg-secondary)]">
-                <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[var(--color-accent)]" />
+              <li key={c} className="flex gap-2.5 text-sm text-[#444444]">
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#111111]" />
                 {c}
               </li>
             ))}
@@ -208,23 +153,15 @@ function ProjectDetail({
         <TabsContent value="links">
           <div className="flex flex-wrap gap-3">
             {project.demoUrl ? (
-              <Button
-                variant="outline"
-                className="cursor-pointer"
-                onClick={() => window.open(project.demoUrl, '_blank')}
-              >
+              <Button onClick={() => window.open(project.demoUrl, '_blank')}>
                 <ExternalLink className="h-4 w-4" />
-                Demo
+                Live Demo
               </Button>
             ) : null}
             {project.githubUrl ? (
-              <Button
-                variant="ghost"
-                className="cursor-pointer"
-                onClick={() => window.open(project.githubUrl, '_blank')}
-              >
+              <Button variant="outline" onClick={() => window.open(project.githubUrl, '_blank')}>
                 <GitBranch className="h-4 w-4" />
-                GitHub
+                GitHub Repo
               </Button>
             ) : null}
           </div>
@@ -234,65 +171,129 @@ function ProjectDetail({
   )
 }
 
-/** Compact full-width project list — details open in dialog. */
 export function Projects() {
   const [selected, setSelected] = useState<Project | null>(null)
-  const [tab, setTab] = useState('overview')
-  const { ref, controls } = useReveal<HTMLUListElement>(0.12)
+  const [filter, setFilter] = useState<ProjectFilter>('all')
 
-  const open = (p: Project, t = 'overview') => {
-    setTab(t)
-    setSelected(p)
-  }
+  const visibleProjects =
+    filter === 'all'
+      ? SHOWCASE_PROJECTS
+      : SHOWCASE_PROJECTS.filter((p) => PROJECT_META[p.id]?.group === filter)
 
   return (
-    <SectionReveal id="projects" className="section-pad !py-[clamp(3.5rem,8vw,6rem)]">
-      <div className="w-full">
-        <SectionHeading
-          eyebrow="Projects"
-          title="Selected systems."
-          description="Dense list — open a row for architecture, stack, and challenges."
-          className="mb-8 max-w-2xl"
-        />
+    <section id="projects" className="border-b border-black/10 bg-[#f5f5f4] py-12 sm:py-16">
+      <div className="editorial-container">
+        {/* Section Header: Selected Works + Minimal Filter Pills */}
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:mb-10 md:flex-row md:items-end">
+          <h2 className="text-[clamp(2.2rem,4.2vw,3.5rem)] font-medium leading-none tracking-[-0.04em] text-[#111111]">
+            Selected Works
+            <sup className="ml-1.5 text-[13px] font-normal tracking-normal text-[#666666] sm:text-[14px]">
+              (23–26)
+            </sup>
+          </h2>
 
-        <div className="border-t border-white/[0.08]">
-          <div className="hidden items-center gap-5 border-b border-white/[0.06] py-2 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em] text-[var(--color-subtle)] sm:flex">
-            <span className="w-28 shrink-0">Preview</span>
-            <span className="flex-1">Project</span>
-            <span className="w-28 shrink-0 text-right">Actions</span>
-          </div>
-
-          <motion.ul
-            ref={ref}
-            initial="hidden"
-            animate={controls}
-            variants={stagger}
-            className={cn('list-none')}
+          <div
+            role="tablist"
+            aria-label="Filter projects"
+            className="inline-flex flex-wrap items-center gap-1.5 self-start md:self-auto"
           >
-            {PROJECTS.map((p) => (
-              <ProjectRow
-                key={p.id}
-                project={p}
-                onOpen={(proj) => open(proj, 'overview')}
-                onArchitecture={(proj) => open(proj, 'architecture')}
-              />
-            ))}
-          </motion.ul>
+            {FILTER_TABS.map((tab) => {
+              const active = filter === tab.id
+              return (
+                <button
+                  key={tab.id}
+                  role="tab"
+                  aria-selected={active}
+                  type="button"
+                  onClick={() => setFilter(tab.id)}
+                  className={cn(
+                    'cursor-pointer rounded-full px-4 py-2 text-[13px] font-medium tracking-[-0.01em] transition-colors sm:text-[14px]',
+                    active
+                      ? 'bg-[#111111] text-white'
+                      : 'bg-[#e6e6e5] text-[#444444] hover:bg-[#dadad9] hover:text-[#111111]',
+                  )}
+                >
+                  {tab.label}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* 2-Column Visual Work Grid with Details Inside Each Card */}
+        <div className="grid gap-2.5 sm:gap-3 md:grid-cols-2">
+          {visibleProjects.map((project) => {
+            const meta = PROJECT_META[project.id]
+            return (
+              <article
+                key={project.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => setSelected(project)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    setSelected(project)
+                  }
+                }}
+                className="group relative aspect-[4/3] w-full cursor-pointer overflow-hidden rounded-[6px] border border-black/8 bg-[#141414] focus-visible:ring-2 focus-visible:ring-[#111111]"
+              >
+                <MinimalCardVisual project={project} />
+
+                {/* Subtle bottom gradient for crisp white text */}
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"
+                />
+
+                {/* Top-Right Circular Arrow Affordance */}
+                <span
+                  aria-hidden
+                  className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/30 text-white backdrop-blur-md transition-all duration-300 group-hover:scale-105 group-hover:bg-white group-hover:text-[#111111]"
+                >
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+
+                {/* Bottom-Left Details + Bottom-Right Live Link Inside Card */}
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 sm:p-6">
+                  <div className="min-w-0">
+                    <h3 className="text-[20px] font-medium tracking-[-0.025em] text-white sm:text-[24px]">
+                      {project.title}
+                    </h3>
+                    <p className="mt-0.5 text-[13px] text-white/80 sm:text-[14px]">
+                      {meta?.category ?? 'Engineering'}
+                    </p>
+                  </div>
+
+                  {project.demoUrl ? (
+                    <a
+                      href={project.demoUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-[12px] font-medium text-white backdrop-blur-md transition-colors hover:bg-white hover:text-[#111111] sm:text-[13px]"
+                    >
+                      <span>Live</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  ) : null}
+                </div>
+              </article>
+            )
+          })}
         </div>
       </div>
 
       <Dialog
         open={Boolean(selected)}
-        onOpenChange={(o) => {
-          if (!o) setSelected(null)
+        onOpenChange={(open) => {
+          if (!open) setSelected(null)
         }}
       >
         <DialogContent>
-          {selected ? (
-            <ProjectDetail key={`${selected.id}-${tab}`} project={selected} defaultTab={tab} />
-          ) : null}
+          {selected ? <ProjectDetail key={selected.id} project={selected} /> : null}
         </DialogContent>
       </Dialog>
-    </SectionReveal>
+    </section>
   )
 }

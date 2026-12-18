@@ -26,16 +26,24 @@ const LAYERS = [
   { id: 'python', label: 'Python', x: 28 },
   { id: 'node', label: 'Node', x: 46 },
   { id: 'data', label: 'Data', x: 64 },
-  { id: 'ai', label: 'AI', x: 80 },
+  { id: 'ai', label: 'GenAI', x: 80 },
   { id: 'cloud', label: 'Cloud', x: 94 },
 ] as const
 
 const CATEGORY_COLOR: Record<SkillNode['category'], string> = {
-  language: '#5b9fd4',
-  framework: '#7eb8a8',
-  ai: '#c4a35a',
-  infra: '#9aa0b4',
-  tool: '#a8a29e',
+  language: '#2563eb',
+  framework: '#4f46e5',
+  ai: '#0284c7',
+  infra: '#4338ca',
+  tool: '#0f766e',
+}
+
+const CATEGORY_LABEL: Record<SkillNode['category'], string> = {
+  language: 'Languages',
+  framework: 'Frameworks',
+  ai: 'AI & Vectors',
+  infra: 'Data & Infra',
+  tool: 'Tooling',
 }
 
 const SKILL_ICON: Record<string, ComponentType<{ className?: string; style?: CSSProperties }>> = {
@@ -55,16 +63,18 @@ const SKILL_ICON: Record<string, ComponentType<{ className?: string; style?: CSS
   mongo: Database,
 }
 
-/** Compact skill map — shorter graph + slim detail strip. */
+/** Light Blue & Indigo Interactive Systems Topology */
 export function Skills() {
   const [active, setActive] = useState<string | null>(null)
-  const [expanded, setExpanded] = useState<string | null>(null)
+  const [expanded, setExpanded] = useState<string | null>('react')
+  const [filter, setFilter] = useState<SkillNode['category'] | 'all'>('all')
 
   const edges = useMemo(() => {
     const pairs: { key: string; x1: number; y1: number; x2: number; y2: number; lit: boolean }[] =
       []
     const byId = Object.fromEntries(SKILLS.map((s) => [s.id, s]))
     const seen = new Set<string>()
+    const focusId = active ?? expanded
 
     for (const node of SKILLS) {
       for (const rel of node.related) {
@@ -73,11 +83,7 @@ export function Skills() {
         const key = [node.id, rel].sort().join('-')
         if (seen.has(key)) continue
         seen.add(key)
-        const lit =
-          active === node.id ||
-          active === rel ||
-          expanded === node.id ||
-          expanded === rel
+        const lit = focusId === node.id || focusId === rel
         pairs.push({
           key,
           x1: node.x,
@@ -91,184 +97,240 @@ export function Skills() {
     return pairs
   }, [active, expanded])
 
-  const selected = SKILLS.find((s) => s.id === (expanded ?? active))
+  const selected = SKILLS.find((s) => s.id === (active ?? expanded)) ?? SKILLS[0]
   const SelectedIcon = selected ? SKILL_ICON[selected.id] ?? Code2 : null
+  const relatedNodes = useMemo(
+    () => (selected ? SKILLS.filter((s) => selected.related.includes(s.id)) : []),
+    [selected],
+  )
 
   return (
-    <SectionReveal id="skills" className="section-pad !py-[clamp(3.5rem,8vw,6rem)]">
-      <div className="w-full">
-        <SectionHeading
-          eyebrow="Skills"
-          title="Full-stack combination."
-          description="Frontend → Python API → Node API → Data → AI → Cloud. Hover a node for links; click for details."
-          className="mb-8 max-w-2xl"
-        />
-
-        <div
-          className="relative h-[280px] overflow-hidden border border-white/[0.08] border-b-0 sm:h-[300px] lg:h-[320px]"
-          onMouseLeave={() => setActive(null)}
-        >
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-[0.25]"
-            style={{
-              backgroundImage:
-                'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.08) 1px, transparent 0)',
-              backgroundSize: '24px 24px',
-              maskImage:
-                'radial-gradient(ellipse 70% 65% at 50% 45%, black 25%, transparent 80%)',
-            }}
+    <SectionReveal id="skills" className="section-pad border-t border-slate-200/80 bg-white">
+      <div className="container-wide">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <SectionHeading
+            eyebrow="Capabilities"
+            title="Full-stack systems topology."
+            description="Hover or select any technology node to trace how frontend, APIs, vector stores, and cloud infrastructure connect."
+            className="mb-0"
           />
 
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-2 z-[1] hidden sm:block"
-          >
-            {LAYERS.map((layer) => (
-              <span
-                key={layer.id}
-                className="absolute -translate-x-1/2 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.16em] text-[var(--color-subtle)]"
-                style={{ left: `${layer.x}%` }}
-              >
-                {layer.label}
-              </span>
-            ))}
-          </div>
-
-          <svg
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-            aria-hidden
-          >
-            {edges.map((e) => (
-              <line
-                key={e.key}
-                x1={e.x1}
-                y1={e.y1}
-                x2={e.x2}
-                y2={e.y2}
-                stroke={e.lit ? 'rgba(91,159,212,0.5)' : 'rgba(255,255,255,0.07)'}
-                strokeWidth={e.lit ? 0.28 : 0.14}
-                strokeLinecap="round"
-                className="transition-[stroke,stroke-width] duration-300"
-              />
-            ))}
-          </svg>
-
-          {SKILLS.map((node) => {
-            const Icon = SKILL_ICON[node.id] ?? Code2
-            const color = CATEGORY_COLOR[node.category]
-            const isHot = active === node.id || expanded === node.id
-            const relatedHot =
-              active !== null &&
-              (SKILLS.find((s) => s.id === active)?.related.includes(node.id) ?? false)
-            const dimmed = active !== null && !isHot && !relatedHot
-
-            return (
-              <button
-                key={node.id}
-                type="button"
-                className={cn(
-                  'group absolute z-[1] flex -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center gap-1 outline-none transition-all duration-300',
-                  dimmed && 'opacity-35',
-                  isHot && 'z-[2] scale-105',
-                )}
-                style={{ left: `${node.x}%`, top: `${node.y}%` }}
-                onMouseEnter={() => setActive(node.id)}
-                onFocus={() => setActive(node.id)}
-                onClick={() => setExpanded((prev) => (prev === node.id ? null : node.id))}
-                aria-pressed={expanded === node.id}
-                aria-label={`${node.label}, ${node.category}`}
-              >
-                <span
-                  className={cn(
-                    'relative flex h-8 w-8 items-center justify-center rounded-lg border bg-[rgba(11,11,14,0.92)] transition-all duration-300 sm:h-9 sm:w-9',
-                    isHot ? 'border-white/25' : 'border-white/10 group-hover:border-white/20',
-                  )}
-                  style={
-                    {
-                      boxShadow: isHot
-                        ? `0 0 18px -6px ${color}99, inset 0 1px 0 rgba(255,255,255,0.08)`
-                        : undefined,
-                    } as CSSProperties
-                  }
-                >
-                  <Icon className="relative h-3.5 w-3.5" style={{ color }} />
-                </span>
-                <span
-                  className={cn(
-                    'max-w-[4.5rem] truncate text-center font-[family-name:var(--font-mono)] text-[9px] leading-none tracking-wide',
-                    isHot ? 'text-[var(--color-fg)]' : 'text-[var(--color-muted)]',
-                  )}
-                >
-                  {node.label}
-                </span>
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Slim detail strip under the map */}
-        <div className="flex min-h-[72px] flex-col justify-center gap-3 border border-white/[0.08] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <AnimatePresence mode="wait">
-            {selected ? (
-              <motion.div
-                key={selected.id}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2 }}
-                className="flex min-w-0 flex-1 items-start gap-3 sm:items-center"
-              >
-                {SelectedIcon ? (
-                  <span
-                    className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.03] sm:mt-0"
-                    style={{ color: CATEGORY_COLOR[selected.category] }}
-                  >
-                    <SelectedIcon className="h-3.5 w-3.5" />
-                  </span>
-                ) : null}
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                    <h3 className="font-[family-name:var(--font-display)] text-sm font-semibold tracking-tight sm:text-base">
-                      {selected.label}
-                    </h3>
-                    <span className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-[var(--color-accent)]">
-                      {selected.category} · {selected.level}%
-                    </span>
-                  </div>
-                  <p className="mt-0.5 line-clamp-2 text-xs text-[var(--color-muted)] sm:line-clamp-1 sm:text-sm">
-                    {selected.description}
-                  </p>
-                </div>
-              </motion.div>
-            ) : (
-              <motion.p
-                key="empty"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="text-sm text-[var(--color-muted)]"
-              >
-                Hover a node to see connections — click for proficiency.
-              </motion.p>
-            )}
-          </AnimatePresence>
-
-          <ul className="flex flex-wrap gap-2 sm:justify-end">
+          <div className="flex flex-wrap gap-1.5 pb-1">
+            <button
+              type="button"
+              onClick={() => setFilter('all')}
+              className={cn(
+                'cursor-pointer rounded-full border px-3.5 py-1.5 font-[family-name:var(--font-mono)] text-[10px] font-medium uppercase tracking-[0.12em] transition-colors',
+                filter === 'all'
+                  ? 'border-blue-600 bg-blue-600 text-white'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-700',
+              )}
+            >
+              All
+            </button>
             {(Object.keys(CATEGORY_COLOR) as SkillNode['category'][]).map((cat) => (
-              <li
+              <button
                 key={cat}
-                className="flex items-center gap-1.5 font-[family-name:var(--font-mono)] text-[9px] uppercase tracking-[0.12em] text-[var(--color-subtle)]"
+                type="button"
+                onClick={() => setFilter((prev) => (prev === cat ? 'all' : cat))}
+                className={cn(
+                  'inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 font-[family-name:var(--font-mono)] text-[10px] font-medium uppercase tracking-[0.12em] transition-colors',
+                  filter === cat
+                    ? 'border-indigo-300 bg-indigo-50 text-indigo-700'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-700',
+                )}
               >
                 <span
                   className="h-1.5 w-1.5 rounded-full"
                   style={{ background: CATEGORY_COLOR[cat] }}
                 />
-                {cat}
-              </li>
+                {CATEGORY_LABEL[cat]}
+              </button>
             ))}
-          </ul>
+          </div>
+        </div>
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-[1.55fr_0.85fr]">
+          {/* Interactive Topology Canvas */}
+          <div
+            className="relative h-[350px] overflow-hidden rounded-[var(--radius-xl)] border border-slate-200 bg-[#f8faff] shadow-xs sm:h-[400px]"
+            onMouseLeave={() => setActive(null)}
+          >
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0"
+              style={{
+                backgroundImage:
+                  'radial-gradient(circle at 1px 1px, rgba(37, 99, 235, 0.14) 1px, transparent 0)',
+                backgroundSize: '26px 26px',
+              }}
+            />
+
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-3.5 z-[1] hidden sm:block">
+              {LAYERS.map((layer) => (
+                <span
+                  key={layer.id}
+                  className="absolute -translate-x-1/2 font-[family-name:var(--font-mono)] text-[10px] font-medium uppercase tracking-[0.16em] text-slate-400"
+                  style={{ left: `${layer.x}%` }}
+                >
+                  {layer.label}
+                </span>
+              ))}
+            </div>
+
+            <svg
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              aria-hidden
+            >
+              {edges.map((e) => (
+                <line
+                  key={e.key}
+                  x1={e.x1}
+                  y1={e.y1}
+                  x2={e.x2}
+                  y2={e.y2}
+                  stroke={e.lit ? 'rgba(37,99,235,0.75)' : 'rgba(15,23,42,0.1)'}
+                  strokeWidth={e.lit ? 0.42 : 0.18}
+                  strokeLinecap="round"
+                  className="transition-[stroke,stroke-width] duration-300"
+                />
+              ))}
+            </svg>
+
+            {SKILLS.map((node) => {
+              const Icon = SKILL_ICON[node.id] ?? Code2
+              const color = CATEGORY_COLOR[node.category]
+              const focusId = active ?? expanded
+              const isHot = focusId === node.id
+              const relatedHot =
+                focusId !== null &&
+                (SKILLS.find((s) => s.id === focusId)?.related.includes(node.id) ?? false)
+              const filterDimmed = filter !== 'all' && node.category !== filter
+              const focusDimmed = active !== null && !isHot && !relatedHot
+
+              return (
+                <button
+                  key={node.id}
+                  type="button"
+                  data-cursor="NODE"
+                  className={cn(
+                    'group absolute z-[1] flex -translate-x-1/2 -translate-y-1/2 cursor-pointer flex-col items-center gap-1.5 outline-none transition-all duration-300',
+                    (filterDimmed || focusDimmed) && 'opacity-25',
+                    isHot && 'z-[3] scale-110',
+                  )}
+                  style={{ left: `${node.x}%`, top: `${node.y}%` }}
+                  onMouseEnter={() => setActive(node.id)}
+                  onFocus={() => setActive(node.id)}
+                  onClick={() => setExpanded(node.id)}
+                  aria-pressed={expanded === node.id}
+                  aria-label={`${node.label}, ${node.category}`}
+                >
+                  <span
+                    className={cn(
+                      'relative flex h-9 w-9 items-center justify-center rounded-xl border bg-white shadow-sm transition-all duration-300 sm:h-11 sm:w-11',
+                      isHot
+                        ? 'border-blue-500 ring-4 ring-blue-500/15'
+                        : relatedHot
+                          ? 'border-indigo-300'
+                          : 'border-slate-200 group-hover:border-blue-300',
+                    )}
+                    style={
+                      {
+                        boxShadow: isHot
+                          ? `0 12px 26px -6px ${color}45`
+                          : undefined,
+                      } as CSSProperties
+                    }
+                  >
+                    <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" style={{ color }} />
+                  </span>
+                  <span
+                    className={cn(
+                      'rounded-full bg-white/90 px-2 py-0.5 font-[family-name:var(--font-mono)] text-[9px] font-medium leading-none tracking-wide shadow-2xs',
+                      isHot ? 'text-blue-700' : 'text-slate-600',
+                    )}
+                  >
+                    {node.label}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          {/* Live Skill Inspector */}
+          <div className="glass flex flex-col justify-between rounded-[var(--radius-xl)] bg-white p-6 sm:p-7">
+            <AnimatePresence mode="wait">
+              {selected ? (
+                <motion.div
+                  key={selected.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22 }}
+                  className="flex h-full flex-col justify-between gap-6"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        {SelectedIcon ? (
+                          <span
+                            className="flex h-11 w-11 items-center justify-center rounded-xl border border-blue-100 bg-blue-50"
+                            style={{ color: CATEGORY_COLOR[selected.category] }}
+                          >
+                            <SelectedIcon className="h-5 w-5" />
+                          </span>
+                        ) : null}
+                        <div>
+                          <p className="font-[family-name:var(--font-mono)] text-[10px] font-medium uppercase tracking-[0.16em] text-indigo-600">
+                            {CATEGORY_LABEL[selected.category]}
+                          </p>
+                          <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-slate-950">
+                            {selected.label}
+                          </h3>
+                        </div>
+                      </div>
+                      <span className="font-[family-name:var(--font-display)] text-2xl font-bold tabular-nums text-blue-600">
+                        {selected.level}%
+                      </span>
+                    </div>
+
+                    <div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                      <motion.div
+                        initial={{ width: 0 }}
+                        animate={{ width: `${selected.level}%` }}
+                        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                        className="h-full rounded-full bg-gradient-to-r from-blue-600 to-indigo-600"
+                      />
+                    </div>
+
+                    <p className="mt-5 text-sm leading-relaxed text-slate-600">
+                      {selected.description}
+                    </p>
+                  </div>
+
+                  <div className="border-t border-slate-100 pt-5">
+                    <p className="font-[family-name:var(--font-mono)] text-[10px] font-medium uppercase tracking-[0.14em] text-slate-400">
+                      Connected in production
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {relatedNodes.map((rel) => (
+                        <button
+                          key={rel.id}
+                          type="button"
+                          onClick={() => setExpanded(rel.id)}
+                          className="cursor-pointer rounded-full border border-blue-100 bg-blue-50/70 px-3 py-1 font-[family-name:var(--font-mono)] text-[11px] font-medium text-blue-700 transition-colors hover:bg-blue-600 hover:text-white"
+                        >
+                          {rel.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+          </div>
         </div>
       </div>
     </SectionReveal>

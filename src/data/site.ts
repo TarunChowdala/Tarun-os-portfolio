@@ -32,28 +32,16 @@ export const STATUS_LINES = [
   'Available for freelance',
 ] as const
 
-/** Primary nav — keep short; deep sections reachable via scroll / CTAs. */
+/** Primary nav — minimal Airfolio menu links. */
 export const NAV_ITEMS: NavItem[] = [
+  { id: 'projects', label: 'Selected Works' },
+  { id: 'building', label: 'Currently Building' },
   { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'freelance', label: 'Freelance' },
-  { id: 'github', label: 'GitHub' },
   { id: 'contact', label: 'Contact' },
 ]
 
-/** Full page sections for scroll-spy (includes items not in the nav). */
-export const SECTION_IDS = [
-  'hero',
-  'about',
-  'skills',
-  'projects',
-  'freelance',
-  'architecture',
-  'timeline',
-  'github',
-  'contact',
-] as const
+/** Full page sections for scroll-spy. */
+export const SECTION_IDS = ['hero', 'projects', 'building', 'about', 'contact'] as const
 
 export const ROLES = [
   'Full Stack Developer',
@@ -81,21 +69,12 @@ export const TIMELINE: TimelineEvent[] = [
     tags: ['Education', 'CS'],
   },
   {
-    id: 't2',
-    year: '2024',
-    title: 'Frontend Developer Intern',
-    org: 'Instedia · May–Jun 2024',
-    description:
-      'Shipped reusable responsive React components, integrated REST APIs, fixed cross-browser UI bugs, and collaborated via Git in an Agile team.',
-    tags: ['React', 'HTML/CSS', 'Bootstrap'],
-  },
-  {
     id: 't3',
     year: '2024',
     title: 'Full Stack Developer',
     org: 'Swara Tech · Sep 2024 – 2025',
     description:
-      'Primary full-stack owner on ContactSwing (AI SaaS: calls, chat, email & automation). 15+ production screens, 50+ reusable React components, FastAPI/Node APIs, Postgres, Redis, WebSockets, GCP.',
+      'Built ContactSwing (AI SaaS: calls, chat, email & automation) — shipping 15+ production screens, 50+ reusable React components, FastAPI/Node APIs, Postgres, Redis, WebSockets, and GCP services.',
     tags: ['React', 'FastAPI', 'GCP', 'Redis'],
   },
   {
@@ -264,7 +243,7 @@ export const PROJECTS: Project[] = [
     title: 'ContactSwing',
     tagline: 'AI-driven SaaS for calls, chat, email & automation — Swara Tech.',
     overview:
-      'Production multi-channel platform where Tarun is the primary full-stack developer: 15+ screens, 50+ reusable React components, FastAPI + Node APIs, Postgres, Redis queues, WebSockets, and GCP-hosted services.',
+      'Production multi-channel AI SaaS platform featuring 15+ screens, 50+ reusable React components, FastAPI + Node APIs, Postgres, Redis queues, WebSockets, and GCP-hosted services.',
     architecture:
       'React frontend (Context/Zustand + React Query) talking to FastAPI and Node REST services. Async work via cron, queue workers, Redis, and Google Cloud Tasks. Real-time chat over WebSockets. Multiple backend services behind Docker on GCP.',
     techStack: [
@@ -284,9 +263,9 @@ export const PROJECTS: Project[] = [
       'Debugging production issues across app logs, Docker, and API traces',
       'Background automation with queues and Cloud Tasks without UX lag',
     ],
-    githubUrl: 'https://github.com',
     coverGradient:
       'linear-gradient(145deg, #0e1620 0%, #152536 42%, #1a3a52 72%, #0d1118 100%)',
+    coverImage: '/projects/cover-contactswing.jpg',
     featured: true,
   },
   {
@@ -314,7 +293,7 @@ export const PROJECTS: Project[] = [
     demoUrl: 'https://search-agent-open.streamlit.app/',
     githubUrl: 'https://github.com/TarunChowdala/search-agent',
     coverGradient: 'linear-gradient(145deg, #13241c 0%, #0c1210 55%, #1a2e24 100%)',
-    coverImage: '/projects/scout.png',
+    coverImage: '/projects/cover-scoutn.jpg',
     featured: true,
   },
   {
@@ -342,7 +321,7 @@ export const PROJECTS: Project[] = [
     demoUrl: 'https://smartchataiapp.vercel.app/',
     githubUrl: 'https://github.com/TarunChowdala/smartchatAI-backend',
     coverGradient: 'linear-gradient(145deg, #141a24 0%, #0c1018 50%, #1a2230 100%)',
-    coverImage: '/projects/smartchat.png',
+    coverImage: '/projects/cover-smartchat.jpg',
     featured: true,
   },
   {
@@ -369,7 +348,45 @@ export const PROJECTS: Project[] = [
     ],
     demoUrl: 'https://madvira.com/',
     coverGradient: 'linear-gradient(145deg, #2a2218 0%, #14100c 50%, #3a3024 100%)',
-    coverImage: '/projects/madvira.png',
+    coverImage: '/projects/cover-madvira.jpg',
+    featured: true,
+  },
+  {
+    id: 'nexskale',
+    title: 'NexSkale',
+    tagline: 'Technology, AI & digital product engineering studio — Hyderabad.',
+    overview:
+      'Digital product and technology services platform for NexSkale (nexskale.com), showcasing web and mobile app engineering, SaaS product builds, UI/UX design, cloud/DevOps, and AI & workflow automation.',
+    architecture:
+      'Responsive web platform featuring a floating pill navbar, interactive wave hero, multi-section showcase cards, service/blog/careers navigation, and direct project inquiry CTAs.',
+    techStack: ['Next.js', 'React.js', 'TypeScript', 'Tailwind CSS', 'AI & Automation', 'Cloud'],
+    challenges: [
+      'Structuring multi-service offerings (Web, Mobile, SaaS, AI, DevOps) into clear conversion paths',
+      'Balancing hero visual motion and multi-card previews with fast load performance',
+      'Maintaining clean visual hierarchy across service pages and project inquiry flows',
+    ],
+    demoUrl: 'https://www.nexskale.com/',
+    coverGradient: 'linear-gradient(145deg, #1a213d 0%, #0d101e 55%, #242e54 100%)',
+    coverImage: '/projects/cover-nexskale.jpg',
+    featured: true,
+  },
+  {
+    id: 'pvnmart',
+    title: 'PVN Mart',
+    tagline: 'Regional grocery & artisanal essentials e-commerce — oils, ghee & spices.',
+    overview:
+      'Live e-commerce storefront (pvnmart.com — A to Z Mobile Mart) serving Turakapeta, L.N. Peta, and Srikakulam with wood-pressed oils, A2 bilona ghee, fresh produce, grains, spices, order tracking, and PhonePe/UPI & COD checkout.',
+    architecture:
+      'Storefront with category navigation, instant product search, live cart totals, regional dispatch thresholds, order tracking, and PhonePe/UPI plus Cash on Delivery checkout.',
+    techStack: ['React.js', 'TypeScript', 'Node.js', 'E-Commerce', 'PhonePe / UPI', 'Order Tracking'],
+    challenges: [
+      'Organizing broad grocery, cold-pressed oil, ghee, and spice catalogs with fast filtering',
+      'Supporting bilingual English and Telugu product copy cleanly in search and hero banners',
+      'Handling local shipping thresholds, live cart state, and UPI/COD checkout flows',
+    ],
+    demoUrl: 'https://www.pvnmart.com/',
+    coverGradient: 'linear-gradient(145deg, #1c2b1e 0%, #0e150f 55%, #283b2b 100%)',
+    coverImage: '/projects/cover-pvnmart.jpg',
     featured: true,
   },
   {
@@ -397,6 +414,7 @@ export const PROJECTS: Project[] = [
     demoUrl: 'https://my-portfolio-tarun.vercel.app/',
     githubUrl: 'https://github.com/TarunChowdala/Tarun-os-portfolio',
     coverGradient: 'linear-gradient(145deg, #12181f 0%, #0a0e14 48%, #1a2838 100%)',
+    coverImage: '/projects/cover-tarun-ai-os.jpg',
     featured: true,
   },
 ]
@@ -553,6 +571,75 @@ export const PROJECT_ARCHITECTURES: ProjectArchitecture[] = [
   },
 ]
 
+export const CURRENT_BUILD = {
+  id: 'jarvis',
+  title: 'JARVIS',
+  version: 'OS v4.2.1',
+  status: 'Continuously Building',
+  platform: 'Linux · Fedora / Wayland',
+  tagline: 'Real-Time Voice & Desktop AI Assistant',
+  shortDescription:
+    'JARVIS is a real-time, voice-first AI desktop assistant built for Linux (Fedora/Wayland). Powered by a full-duplex WebSocket streaming pipeline (VAD + Whisper STT + ElevenLabs/Edge TTS) and a unified LangChain Central Brain, it understands natural speech and autonomously controls the desktop using a hybrid execution engine — combining Computer Use Linux MCP (AT-SPI) for native apps, Playwright MCP for browser automation, and sub-5ms native OS tools — backed by an interactive React/Three.js 3D UI, Redis live sessions, and PostgreSQL memory.',
+  pillars: [
+    {
+      label: 'Full-Duplex Voice Pipeline',
+      detail:
+        'Low-latency voice streaming via FastAPI WebSockets, VAD, Whisper STT (Groq / Faster-Whisper), and streamed ElevenLabs / Edge TTS paired with a React + Three.js 3D UI.',
+    },
+    {
+      label: 'Central Brain & Hybrid MCP Engine',
+      detail:
+        'PlannerAgent with dynamic tool scoping across Gemini, Groq, and local Ollama — routing tasks to Computer Use Linux MCP (AT-SPI), Playwright MCP, and native shell/filesystem tools with destructive-action confirmation.',
+    },
+    {
+      label: 'Live Session & Long-Term Memory',
+      detail:
+        'Persistent multi-turn context via Redis for live session state and PostgreSQL / SQLAlchemy for episodic and semantic memory.',
+    },
+  ],
+  techStack: [
+    'FastAPI WebSockets',
+    'React + Three.js',
+    'LangChain',
+    'Whisper STT',
+    'ElevenLabs / Edge TTS',
+    'Linux MCP (AT-SPI)',
+    'Playwright MCP',
+    'Gemini / Groq / Ollama',
+    'Redis',
+    'PostgreSQL',
+  ],
+  coverImage: '/projects/cover-jarvis.jpg',
+  coverVideo: '/projects/jarvis-demo.mp4',
+  rawImage: '/projects/jarvis.png',
+} as const
+
+export const JARVIS_ARCHITECTURE: ProjectArchitecture = {
+  id: 'jarvis',
+  label: 'JARVIS OS v4.2.1',
+  summary:
+    'React/Three.js 3D UI ↔ FastAPI WebSockets (VAD + Whisper STT + ElevenLabs/Edge TTS) → LangChain PlannerAgent (Gemini/Groq/Ollama) → Linux MCP (AT-SPI), Playwright MCP & Native OS Tools, backed by Redis + PostgreSQL.',
+  nodes: [
+    { id: 'jv-ui', label: 'React + 3D', description: 'Interactive Three.js voice HUD & controls', x: 12, y: 50 },
+    { id: 'jv-ws', label: 'FastAPI WS', description: 'Full-duplex VAD, Whisper STT & TTS stream', x: 34, y: 50 },
+    { id: 'jv-brain', label: 'PlannerAgent', description: 'LangChain Central Brain (Gemini/Groq/Ollama)', x: 58, y: 50 },
+    { id: 'jv-redis', label: 'Redis', description: 'Live multi-turn session state', x: 34, y: 20 },
+    { id: 'jv-pg', label: 'PostgreSQL', description: 'SQLAlchemy episodic & semantic memory', x: 34, y: 80 },
+    { id: 'jv-linux', label: 'Linux MCP', description: 'AT-SPI native Fedora/Wayland desktop control', x: 84, y: 22 },
+    { id: 'jv-pw', label: 'Playwright MCP', description: 'Browser DOM automation workflows', x: 84, y: 50 },
+    { id: 'jv-os', label: 'Native Tools', description: 'Sub-5ms OS, shell & FS tools with confirm', x: 84, y: 78 },
+  ],
+  edges: [
+    { from: 'jv-ui', to: 'jv-ws' },
+    { from: 'jv-ws', to: 'jv-brain' },
+    { from: 'jv-ws', to: 'jv-redis' },
+    { from: 'jv-brain', to: 'jv-pg' },
+    { from: 'jv-brain', to: 'jv-linux' },
+    { from: 'jv-brain', to: 'jv-pw' },
+    { from: 'jv-brain', to: 'jv-os' },
+  ],
+}
+
 export const GITHUB_STATS: GitHubStat[] = [
   { id: 'commits', label: 'Commits (90d)', value: '—', hint: 'Live via /api/github/stats' },
   { id: 'stars', label: 'Stars', value: '—', hint: 'Live via /api/github/stats' },
@@ -589,5 +676,5 @@ export const AI_MOCK_REPLIES: Record<string, string> = {
   architecture:
     'System shapes by product:\n\n- **SmartChat** — React → FastAPI → Firebase / Gemini / FAISS\n- **Scoutn** — Streamlit → LangGraph → Groq\n- **Madvira** — React → Node → Mongo + Razorpay / Shiprocket\n- **Tarun AI OS** — React/Vite → Vercel API → Gemini + GitHub stats\n\nOpen a project’s **Architecture** tab for the live diagram.',
   experience:
-    '2+ years shipping production web apps.\n\n- **Swara Tech** — Full Stack on ContactSwing (Sep 2024–2025)\n- **Instedia** — Frontend Intern (May–Jun 2024)\n\nNow open to full-time roles and freelance.',
+    '2+ years shipping production web apps.\n\n- **Swara Tech** — Full Stack on ContactSwing (Sep 2024–2025)\n\nNow open to full-time roles and freelance.',
 }

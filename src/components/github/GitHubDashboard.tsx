@@ -30,9 +30,11 @@ const WIDGET_META: Record<string, { title: string; icon: typeof GitBranch }> = {
 }
 
 function heatColor(count: number, max: number) {
-  if (count <= 0) return 'rgba(91,159,212,0.06)'
+  if (count <= 0) return '#eef2ff'
   const t = Math.min(1, count / Math.max(max, 1))
-  return `rgba(91,159,212,${0.12 + t * 0.7})`
+  if (t < 0.35) return '#bfdbfe'
+  if (t < 0.7) return '#3b82f6'
+  return '#4f46e5'
 }
 
 function MonitorWidget({
@@ -64,35 +66,35 @@ function MonitorWidget({
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
       className={cn(
-        'proximity-card border-glow glass relative overflow-hidden rounded-[var(--radius-xl)] p-5',
-        'hover:border-white/15 hover:shadow-[0_16px_40px_-24px_rgba(91,159,212,0.4)]',
+        'proximity-card border-glow glass relative overflow-hidden rounded-[var(--radius-xl)] bg-white p-6',
+        'hover:border-blue-200 hover:shadow-[0_20px_45px_-22px_rgba(37,99,235,0.22)]',
       )}
     >
       <div className="relative z-[1]">
         <div className="mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/[0.04] text-[var(--color-accent)]">
-              <Icon className="h-3.5 w-3.5" />
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600">
+              <Icon className="h-4 w-4" />
             </span>
             <div>
-              <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.16em] text-[var(--color-subtle)]">
-                Monitor
+              <p className="font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.14em] text-slate-400">
+                GitHub
               </p>
-              <p className="text-sm font-medium">{meta.title}</p>
+              <p className="text-sm font-semibold text-slate-900">{meta.title}</p>
             </div>
           </div>
           <span
             className={cn(
-              'flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px]',
+              'flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-medium',
               live
-                ? 'bg-[var(--color-success)]/10 text-[var(--color-success)]'
-                : 'bg-white/5 text-[var(--color-warning)]',
+                ? 'border border-emerald-200 bg-emerald-50 text-emerald-700'
+                : 'border border-amber-200 bg-amber-50 text-amber-700',
             )}
           >
             <span
               className={cn(
                 'h-1.5 w-1.5 rounded-full',
-                live ? 'bg-[var(--color-success)]' : 'bg-[var(--color-warning)]',
+                live ? 'bg-emerald-500' : 'bg-amber-500',
               )}
             />
             {live ? 'live' : 'offline'}
@@ -111,18 +113,18 @@ function MonitorWidget({
           </div>
         ) : (
           <>
-            <p className="font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight">
+            <p className="font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-slate-950">
               {value}
             </p>
-            <p className="mt-1 text-xs text-[var(--color-subtle)]">{hint}</p>
-            <div className="mt-4 flex items-end gap-1 opacity-70">
+            <p className="mt-1 text-xs text-slate-500">{hint}</p>
+            <div className="mt-4 flex items-end gap-1">
               {bars.map((n, i) => (
                 <div
                   key={i}
-                  className="w-1.5 rounded-sm bg-[var(--color-accent)]"
+                  className="w-1.5 rounded-sm bg-gradient-to-t from-blue-600 to-indigo-500"
                   style={{
                     height: `${10 + (typeof n === 'number' ? Math.min(n, 20) : 8)}px`,
-                    opacity: 0.25 + (i % 5) * 0.12,
+                    opacity: 0.35 + (i % 5) * 0.14,
                   }}
                 />
               ))}
@@ -193,31 +195,27 @@ export function GitHubDashboard() {
   const heatMax = Math.max(1, ...heat)
 
   return (
-    <SectionReveal id="github" className="section-pad">
+    <SectionReveal id="github" className="section-pad border-t border-slate-200/80 bg-white">
       <div className="container-wide">
         <SectionHeading
           eyebrow="GitHub"
-          title="Live system monitoring."
-          description={`Realtime metrics for @${USERNAME} via GitHub API${stats?.authenticated ? ' (authenticated)' : ''}.`}
+          title="Open-source & commit activity."
+          description={`Live metrics for @${USERNAME} via GitHub API${stats?.authenticated ? ' (authenticated)' : ''}.`}
         />
 
         <div className="mb-6 flex flex-wrap items-center gap-3">
-          <div
-            className={cn(
-              'flex items-center gap-2 rounded-full border border-[var(--color-border)] bg-white/[0.02] px-4 py-2',
-            )}
-          >
+          <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2">
             <Plug
               className={cn(
                 'h-3.5 w-3.5',
-                live ? 'text-[var(--color-success)]' : 'text-[var(--color-warning)]',
+                live ? 'text-emerald-600' : 'text-amber-600',
               )}
             />
-            <span className="font-[family-name:var(--font-mono)] text-[11px] text-[var(--color-muted)]">
+            <span className="font-[family-name:var(--font-mono)] text-[11px] text-slate-600">
               {loading
                 ? 'Connecting to GitHub…'
                 : live
-                  ? `Linked · @${stats?.username} · ${stats?.authenticated ? 'token' : 'public'}`
+                  ? `Connected · @${stats?.username}`
                   : `Offline · ${error ?? 'no data'}`}
             </span>
           </div>
@@ -225,9 +223,9 @@ export function GitHubDashboard() {
             href={`https://github.com/${USERNAME}`}
             target="_blank"
             rel="noreferrer"
-            className="text-xs text-[var(--color-accent)] transition hover:text-[var(--color-fg)]"
+            className="text-xs font-semibold text-blue-600 transition hover:text-indigo-700"
           >
-            github.com/{USERNAME}
+            github.com/{USERNAME} →
           </a>
         </div>
 
@@ -251,17 +249,16 @@ export function GitHubDashboard() {
           ))}
         </motion.div>
 
-        <div className="glass glass-reflect mt-6 rounded-[var(--radius-xl)] p-5">
+        <div className="glass mt-6 rounded-[var(--radius-xl)] bg-white p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <p className="text-xs text-[var(--color-muted)]">
+            <p className="text-xs font-medium text-slate-600">
               Contribution heatmap · last {heat.length || 0} days
               {stats?.authenticated ? ' (live)' : ' (add token for calendar)'}
             </p>
-            <span className="font-[family-name:var(--font-mono)] text-[10px] text-[var(--color-subtle)]">
-              {live ? 'SYS · ONLINE' : 'SYS · IDLE'}
+            <span className="font-[family-name:var(--font-mono)] text-[10px] font-medium uppercase tracking-wider text-blue-600">
+              {live ? 'Online' : 'Idle'}
             </span>
           </div>
-          {/* GitHub-style: 7 rows (Sun→Sat), columns = weeks */}
           <div
             className="overflow-x-auto pb-1"
             role="img"
@@ -289,15 +286,13 @@ export function GitHubDashboard() {
               ))}
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-2 text-[10px] text-[var(--color-subtle)]">
+          <div className="mt-3 flex items-center gap-2 text-[10px] text-slate-500">
             <span>Less</span>
-            {[0, 0.25, 0.5, 0.75, 1].map((t) => (
+            {['#eef2ff', '#bfdbfe', '#60a5fa', '#2563eb', '#4f46e5'].map((c) => (
               <span
-                key={t}
+                key={c}
                 className="inline-block h-2.5 w-2.5 rounded-[2px]"
-                style={{
-                  background: `rgba(91,159,212,${t === 0 ? 0.06 : 0.12 + t * 0.7})`,
-                }}
+                style={{ background: c }}
               />
             ))}
             <span>More</span>

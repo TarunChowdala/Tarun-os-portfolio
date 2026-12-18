@@ -20,6 +20,7 @@ interface AIChatContextValue {
   open: boolean
   setOpen: (open: boolean) => void
   openChat: () => void
+  askPrompt: (content: string, opts?: { preset?: string }) => void
   messages: ChatMessage[]
   isTyping: boolean
   /** Chip presets skip the LLM and use static portfolio copy. */
@@ -140,9 +141,17 @@ export function AIChatProvider({ children }: { children: ReactNode }) {
     [live],
   )
 
+  const askPrompt = useCallback(
+    (content: string, opts?: { preset?: string }) => {
+      setOpen(true)
+      void send(content, opts)
+    },
+    [send],
+  )
+
   const value = useMemo(
-    () => ({ open, setOpen, openChat, messages, isTyping, send, live }),
-    [open, openChat, messages, isTyping, send, live],
+    () => ({ open, setOpen, openChat, askPrompt, messages, isTyping, send, live }),
+    [open, openChat, askPrompt, messages, isTyping, send, live],
   )
 
   return <AIChatContext.Provider value={value}>{children}</AIChatContext.Provider>

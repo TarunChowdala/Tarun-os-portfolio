@@ -6,13 +6,12 @@ import { cn } from '@/lib/utils'
 
 interface ArchGraphViewProps {
   arch: ProjectArchitecture
-  /** Tighter embed for project modal cover */
   compact?: boolean
   className?: string
   showTip?: boolean
 }
 
-/** Interactive node graph — shared by Architecture section + project modal. */
+/** Light-mode Blue & Indigo Interactive Node Graph */
 export function ArchGraphView({
   arch,
   compact = false,
@@ -58,22 +57,22 @@ export function ArchGraphView({
                 y1={a.y}
                 x2={b.x}
                 y2={b.y}
-                stroke={lit ? 'rgba(91,159,212,0.55)' : 'rgba(255,255,255,0.12)'}
-                strokeWidth={lit ? 0.45 : 0.25}
+                stroke={lit ? 'rgba(17,17,17,0.75)' : 'rgba(17,17,17,0.14)'}
+                strokeWidth={lit ? 0.5 : 0.28}
                 className="transition-[stroke,stroke-width] duration-300"
               />
               {!reduced ? (
-                <circle r="0.55" fill="#5b9fd4" opacity="0.8">
+                <circle r="0.6" fill="#111111" opacity="0.85">
                   <animateMotion
-                    dur="3.4s"
+                    dur="3.2s"
                     repeatCount="indefinite"
                     path={`M${a.x},${a.y} L${b.x},${b.y}`}
                   />
                   <animate
                     attributeName="opacity"
-                    values="0;0.85;0.85;0"
+                    values="0;0.9;0.9;0"
                     keyTimes="0;0.12;0.85;1"
-                    dur="3.4s"
+                    dur="3.2s"
                     repeatCount="indefinite"
                   />
                 </circle>
@@ -106,30 +105,28 @@ export function ArchGraphView({
               aria-label={`${node.label}: ${node.description}`}
             >
               <rect
-                x={-9}
-                y={-5.5}
-                width={18}
-                height={11}
-                rx={2.2}
-                fill="rgba(11,11,14,0.92)"
+                x={-9.5}
+                y={-5.8}
+                width={19}
+                height={11.6}
+                rx={1.1}
+                fill={hot ? '#f3f3f3' : '#ffffff'}
                 stroke={
-                  hot
-                    ? 'rgba(91,159,212,0.75)'
-                    : related
-                      ? 'rgba(91,159,212,0.4)'
-                      : 'rgba(255,255,255,0.16)'
+                  hot ? '#111111' : related ? '#555555' : 'rgba(17,17,17,0.18)'
                 }
-                strokeWidth={0.3}
+                strokeWidth={hot ? 0.48 : 0.3}
                 opacity={dim ? 0.35 : 1}
                 style={{
-                  filter: hot ? 'drop-shadow(0 0 3px rgba(91,159,212,0.5))' : undefined,
+                  filter: hot
+                    ? 'drop-shadow(0 2px 6px rgba(0,0,0,0.18))'
+                    : 'drop-shadow(0 1px 2px rgba(0,0,0,0.06))',
                 }}
               />
               <text
                 textAnchor="middle"
                 y={1.1}
-                className="fill-[var(--color-fg)] text-[2.4px] font-medium"
-                style={{ fontFamily: 'Outfit, sans-serif' }}
+                className="fill-[#111111] text-[2.35px] font-semibold"
+                style={{ fontFamily: 'Inter, sans-serif' }}
                 opacity={dim ? 0.35 : 1}
               >
                 {node.label}
@@ -148,22 +145,22 @@ export function ArchGraphView({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
               className={cn(
-                'font-[family-name:var(--font-mono)] text-[10px] text-[var(--color-accent)] sm:text-[11px]',
+                'font-[family-name:var(--font-mono)] text-[10px] text-[#111111] sm:text-[11px]',
                 compact ? 'mt-2 px-1' : 'mt-3',
               )}
             >
-              <span className="text-[var(--color-fg)]">{tip.label}</span>
+              <span className="font-semibold text-slate-900">{tip.label}</span>
               {' — '}
               {tip.description}
             </motion.p>
           ) : (
             <p
               className={cn(
-                'font-[family-name:var(--font-mono)] text-[10px] text-[var(--color-subtle)] sm:text-[11px]',
+                'font-[family-name:var(--font-mono)] text-[10px] text-slate-500 sm:text-[11px]',
                 compact ? 'mt-2 px-1' : 'mt-3',
               )}
             >
-              Hover a node · connected flow
+              Hover a node to inspect connected data flow
             </p>
           )}
         </AnimatePresence>

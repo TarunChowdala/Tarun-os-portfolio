@@ -1,5 +1,5 @@
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { useBootSequence } from '@/hooks/useBootSequence'
 import { SITE } from '@/data/site'
 
 interface BootScreenProps {
@@ -7,51 +7,85 @@ interface BootScreenProps {
   skip?: boolean
 }
 
+/** Crisp 850ms editorial curtain reveal — fast, purposeful, skippable. */
 export function BootScreen({ onComplete, skip }: BootScreenProps) {
-  const { messages, progress, done } = useBootSequence({ onComplete, skip })
+  const [count, setCount] = useState(0)
+  const [exiting, setExiting] = useState(false)
+
+  useEffect(() => {
+    if (skip) {
+      onComplete()
+      return
+    }
+
+    const duration = 720
+    const start = performance.now()
+    let raf = 0
+
+    const tick = (now: number) => {
+      const elapsed = now - start
+      const t = Math.min(1, elapsed / duration)
+      const eased = 1 - Math.pow(1 - t, 3)
+      setCount(Math.round(eased * 100))
+
+      if (t < 1) {
+        raf = requestAnimationFrame(tick)
+      } else {
+        setExiting(true)
+        window.setTimeout(onComplete, 420)
+      }
+    }
+
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [onComplete, skip])
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--color-bg)]"
-      animate={done ? { opacity: 0 } : { opacity: 1 }}
-      transition={{ duration: 0.5 }}
+      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#050508] px-6 py-8 sm:px-12 sm:py-10"
+      initial={{ y: 0 }}
+      animate={exiting ? { y: '-100%' } : { y: 0 }}
+      exit={{ y: '-100%' }}
+      transition={{ duration: 0.45, ease: [0.76, 0, 0.24, 1] }}
       role="status"
       aria-live="polite"
-      aria-label="Loading"
+      aria-label="Loading portfolio"
     >
-      <div className="w-full max-w-md px-8">
-        <p className="mb-8 font-[family-name:var(--font-display)] text-sm font-semibold tracking-[0.18em] text-[var(--color-fg)]">
-          {SITE.product.toUpperCase()}
+      <div className="flex items-center justify-between font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.2em] text-[var(--color-muted)]">
+        <span>{SITE.name}</span>
+        <button
+          type="button"
+          onClick={() => {
+            setExiting(true)
+            window.setTimeout(onComplete, 200)
+          }}
+          className="cursor-pointer text-[var(--color-accent)] transition-opacity hover:opacity-80"
+        >
+          Skip →
+        </button>
+      </div>
+
+      <div className="my-auto flex flex-col items-start">
+        <p className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.22em] text-[var(--color-accent)]">
+          Full Stack · GenAI Systems
         </p>
+        <div className="mt-4 flex items-baseline gap-4">
+          <span className="font-[family-name:var(--font-display)] text-[clamp(3.5rem,12vw,8rem)] font-bold leading-none tracking-tighter text-[var(--color-fg)] tabular-nums">
+            {String(count).padStart(2, '0')}
+          </span>
+          <span className="font-[family-name:var(--font-serif)] text-2xl italic text-[var(--color-muted)] sm:text-4xl">
+            %
+          </span>
+        </div>
+      </div>
 
-        <ul className="space-y-3 font-[family-name:var(--font-mono)] text-sm">
-          {messages.map((msg) => (
-            <motion.li
-              key={msg.id}
-              initial={{ opacity: 0, x: -8 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.35 }}
-              className="flex items-center gap-3 text-[var(--color-fg-secondary)]"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]" />
-              {msg.text}
-              {msg.text === 'Ready' ? (
-                <span className="text-[var(--color-success)]">✓</span>
-              ) : null}
-            </motion.li>
-          ))}
-        </ul>
-
-        <div className="mt-10 h-px w-full overflow-hidden bg-white/10">
-          <motion.div
-            className="h-full bg-[var(--color-accent)]"
-            style={{ width: `${progress}%` }}
-            transition={{ duration: 0.3 }}
+      <div className="w-full">
+        <div className="h-px w-full overflow-hidden bg-white/10">
+          <div
+            className="h-full bg-[var(--color-accent)] transition-[width] duration-75"
+            style={{ width: `${count}%` }}
           />
         </div>
-        <p className="mt-3 font-[family-name:var(--font-mono)] text-[10px] uppercase tracking-[0.2em] text-[var(--color-subtle)]">
-          {Math.round(progress)}%
-        </p>
       </div>
     </motion.div>
   )

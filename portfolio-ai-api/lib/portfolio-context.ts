@@ -46,16 +46,12 @@ export const PORTFOLIO_CONTEXT = `
 1. **2023 — B.Sc. Computer Science** · HPN Degree College, Srikakulam
    Foundations in programming, systems, and problem-solving.
 
-2. **May–Jun 2024 — Frontend Developer Intern** · Instedia
-   Reusable responsive React components, REST API integration, cross-browser UI fixes, Agile/Git collaboration.
-   Tags: React, HTML/CSS, Bootstrap
-
-3. **Sep 2024 – 2025 — Full Stack Developer** · Swara Tech (Hyderabad, onsite)
-   Primary full-stack owner on ContactSwing (AI SaaS: calls, chat, email & automation).
+2. **Sep 2024 – 2025 — Full Stack Developer** · Swara Tech (Hyderabad, onsite)
+   Built ContactSwing (AI SaaS: calls, chat, email & automation).
    Delivered 15+ production screens, 50+ reusable React components, FastAPI/Node APIs, PostgreSQL, Redis, WebSockets, GCP.
    Tags: React, FastAPI, GCP, Redis
 
-4. **2025+ — Deepening GenAI systems**
+3. **2025+ — Deepening GenAI systems**
    Agentic search, RAG document Q&A, AI resume tooling; LangChain / LangGraph / FAISS while maintaining production SaaS skills.
 
 Rough experience signal: 2+ years building production web apps. Previously Full Stack at Swara Tech on ContactSwing; now open to full-time roles and freelance.
@@ -81,7 +77,7 @@ Rough experience signal: 2+ years building production web apps. Previously Full 
 
 ### 1) ContactSwing (featured) — Swara Tech
 - Tagline: AI-driven SaaS for calls, chat, email & automation.
-- Role: Primary full-stack developer.
+- Role: Full-stack developer.
 - Overview: Production multi-channel platform — 15+ screens, 50+ reusable React components, FastAPI + Node APIs, Postgres, Redis queues, WebSockets, GCP-hosted services.
 - Architecture: React (Context/Zustand + React Query) → FastAPI & Node REST. Async via cron, queue workers, Redis, Google Cloud Tasks. Real-time chat over WebSockets. Docker on GCP.
 - Tech: React.js, TypeScript, FastAPI, Node.js, PostgreSQL, Redis, WebSockets, GCP, Docker
